@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ব্যাচ র‍্যাংকিং - Grand Reunion 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#10b981;--gd:#059669;--ink:#0f2a43;--mut:#64748b;--line:#e2e8f0;--gold:#f6d77a}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ea;color:var(--ink);font-family:'Hind Siliguri',sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:0 6px 24px rgba(15,42,67,.06)}
+h1{margin:0 0 6px;font-size:28px}
+.sub{margin:0 0 18px;color:var(--mut);font-size:15px;line-height:1.55}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--gd);font-weight:600;margin-bottom:10px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3}}
+.podium{display:flex;align-items:flex-end;gap:8px;margin-bottom:18px}
+.pod{flex:1;min-width:0;text-align:center;border:1px solid var(--line);background:#f5f8fd;border-radius:16px;padding:12px 6px}
+.pod.p1{order:2;background:#fffbea;border-color:var(--gold);padding:18px 6px;box-shadow:0 4px 16px rgba(246,215,122,.4)}
+.pod.p2{order:1}.pod.p3{order:3}
+.medal{font-size:30px;line-height:1}.p1 .medal{font-size:38px}
+.ord{font-size:12px;color:var(--mut);margin-top:4px}
+.bname{font-weight:700;font-size:16px;margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{font-size:30px;font-weight:700;color:var(--gd);line-height:1.1}
+.unit{font-size:12px;color:var(--mut)}
+.pod.empty{opacity:.5}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.rk{flex:none;width:38px;height:38px;border-radius:50%;background:#eef3fa;display:grid;place-items:center;font-weight:700}
+.row.top .rk{background:#fff3c4}
+.mid{flex:1;min-width:0}
+.rt{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rt b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{color:var(--gd);font-weight:700;white-space:nowrap}
+.bar{height:9px;background:#eaf0f7;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gd),var(--g));border-radius:9px;transition:width .5s}
+.stat,.msg{text-align:center;color:var(--mut);font-size:13px;margin:14px 0 0}
+.msg.err{color:#be123c}
+.del{flex:none;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer}
+.del:active{background:#ffe4e6}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--gd);color:#fff}
+.btn.red{background:#be123c}.btn.ghost{background:#eef3fa;color:var(--ink)}.btn.full{width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.topbar .live{margin:0}
+.topbar .btn{padding:6px 12px;font-size:13px}
+.admbar{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);text-align:center;font-size:13px;color:var(--mut)}
+.admbar .btn{margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(15,42,67,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:18px;padding:22px 18px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.box h2{margin:0 0 4px;font-size:22px}
+.box p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.box input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.box .btn{margin-top:2px}
+.rem{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px}
+.box .rem input{width:auto;margin:0}
+.lerr{color:#be123c;font-size:13px;min-height:18px;margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap"><section class="card">
+  <div class="topbar">
+    <div class="live"><i></i> Live Update</div>
+    <button id="openLogin" class="btn ghost">🔐 Admin Login</button>
+  </div>
+  <h1>🏁 ব্যাচ র‍্যাংকিং</h1>
+  <p class="sub">সবচেয়ে বেশি রেজিস্ট্রেশন হওয়া ৩টি ব্যাচ ১ম, ২য়, ৩য় স্থানে। সমান হলে যে ব্যাচ আগে ওই সংখ্যায় পৌঁছেছে সে এগিয়ে।</p>
+  <div id="podium" class="podium"></div>
+  <div id="list"></div>
+  <p id="msg" class="msg">লোড হচ্ছে...</p>
+  <div id="admBar" class="admbar" hidden>
+    <div id="admWho"></div>
+    <button id="clearAll" class="btn red">🗑 Clear all</button>
+    <button id="logout" class="btn ghost">Logout</button>
+  </div>
+  <p class="stat"><a href="./" style="color:var(--gd);font-weight:600;text-decoration:none">← কার্ড তৈরি করুন / রেজিস্ট্রেশন</a></p>
+</section></main>
+
+<!-- Login popup -->
+<div id="modal" class="modal" hidden>
+  <form id="loginForm" class="box">
+    <h2>🔐 Admin Login</h2>
+    <p>Login করলে ব্যাচ অনুযায়ী ও Clear all করে মুছতে পারবেন। Login ছাড়া শুধু র‍্যাংকিং দেখা যাবে।</p>
+    <input id="user" name="username" placeholder="Username" autocomplete="username" required>
+    <input id="pass" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <label class="rem"><input id="remember" type="checkbox" checked> Login মনে রাখুন (এই browser-এ)</label>
+    <div id="lerr" class="lerr"></div>
+    <button class="btn full" type="submit">Login</button>
+    <button id="viewOnly" class="btn ghost full" type="button" style="margin-top:8px">Login ছাড়া শুধু দেখুন</button>
+  </form>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-reg.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const bn = v => String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORD = ['১ম', '২য়', '৩য়'], MEDAL = ['🥇', '🥈', '🥉'];
+const ts = x => (x && x.toMillis) ? x.toMillis() : Date.now();
+
+let ROWS = [], isAdmin = false;
+function render(rows) {
+  ROWS = rows;
+  $('podium').innerHTML = [0, 1, 2].map(i => {
+    const r = rows[i];
+    const head = `<div class="medal">${MEDAL[i]}</div><div class="ord">${ORD[i]} স্থান</div>`;
+    return r
+      ? `<div class="pod p${i + 1}">${head}<div class="bname">ব্যাচ ${esc(bn(r.label))}</div><div class="num">${bn(r.count)}</div><div class="unit">রেজিস্ট্রেশন</div></div>`
+      : `<div class="pod p${i + 1} empty">${head}<div class="bname">—</div></div>`;
+  }).join('');
+  const max = rows[0] ? rows[0].count : 1;
+  $('list').innerHTML = rows.map((r, i) => `
+    <div class="row ${i < 3 ? 'top' : ''}"><span class="rk">${bn(i + 1)}</span>
+      <div class="mid"><div class="rt"><b>ব্যাচ ${esc(bn(r.label))}</b><span class="cnt">${bn(r.count)} জন</span></div>
+      <div class="bar"><i style="width:${Math.max(4, r.count / max * 100)}%"></i></div></div>
+      ${isAdmin ? `<button class="del" data-i="${i}" title="এই ব্যাচ মুছুন">🗑</button>` : ''}</div>`).join('');
+  const total = rows.reduce((s, r) => s + r.count, 0);
+  $('msg').className = 'msg';
+  $('msg').textContent = rows.length ? `মোট ${bn(total)} জন রেজিস্ট্রেশন · ${bn(rows.length)}টি ব্যাচ` : 'এখনো কোনো রেজিস্ট্রেশন হয়নি।';
+}
+
+if (!FIREBASE_READY) {
+  $('msg').className = 'msg err';
+  $('msg').textContent = 'firebase-reg.js file-e Firebase config boshan.';
+} else {
+  db.collection('batches').onSnapshot(snap => {
+    const rows = snap.docs.map(d => { const x = d.data(); return { id: d.id, label: x.label || d.id, count: Number(x.count) || 0, lastAt: x.lastAt }; })
+      .filter(r => r.count > 0)
+      .sort((a, b) => b.count - a.count || ts(a.lastAt) - ts(b.lastAt));
+    render(rows);
+  }, () => { $('msg').className = 'msg err'; $('msg').textContent = 'Data load hoyni. Firebase rules ar config check korun.'; });
+}
+
+// ===== Admin login (Firebase Auth). Delete-er asol suroksha Firestore rules-e =====
+const auth = firebase.auth();
+const EMAIL_DOMAIN = '@reunion.local';        // "Admin" username -> admin@reunion.local
+const setMsg = (t, err) => { $('msg').className = 'msg' + (err ? ' err' : ''); $('msg').textContent = t; };
+const errText = e => e.code === 'permission-denied' ? 'শুধু Admin মুছতে পারবে।' : 'কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।';
+const openModal = () => { $('lerr').textContent = ''; $('modal').hidden = false; $('user').focus(); };
+const closeModal = () => { $('modal').hidden = true; };
+
+let firstAuth = true;
+auth.onAuthStateChanged(u => {
+  isAdmin = !!u;
+  $('admBar').hidden = !u;
+  $('openLogin').hidden = !!u;
+  if (u) { closeModal(); $('admWho').textContent = 'Admin হিসেবে login আছেন'; }
+  else if (firstAuth && !sessionStorage.getItem('viewOnly')) openModal();   // alumni dhukle popup
+  firstAuth = false;
+  render(ROWS);
+});
+$('openLogin').onclick = openModal;
+$('viewOnly').onclick = () => { sessionStorage.setItem('viewOnly', '1'); closeModal(); };
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const u = $('user').value.trim().toLowerCase();
+  try {
+    $('lerr').textContent = 'Login হচ্ছে...';
+    // "মনে রাখুন" tick thakle browser bondho korleo login thakbe, na hole tab bondho hole logout
+    await auth.setPersistence($('remember').checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
+    await auth.signInWithEmailAndPassword(u.includes('@') ? u : u + EMAIL_DOMAIN, $('pass').value);
+    $('pass').value = '';
+  } catch (err) { $('lerr').textContent = 'Username বা Password ভুল।'; }
+};
+$('logout').onclick = () => { sessionStorage.removeItem('viewOnly'); auth.signOut(); };
+
+async function delRefs(refs) {            // 400-ta kore batch delete (limit 500)
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = db.batch(); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
+  }
+}
+$('list').onclick = async e => {
+  const btn = e.target.closest('.del'); if (!btn || !isAdmin) return;
+  const r = ROWS[+btn.dataset.i]; if (!r) return;
+  if (!confirm(`ব্যাচ ${bn(r.label)}-এর ${bn(r.count)}টি রেজিস্ট্রেশন মুছে ফেলবেন?\nএটি আর ফেরানো যাবে না।`)) return;
+  try {
+    setMsg('মুছছে...');
+    const snap = await db.collection('registrations').where('batch', '==', r.label).get();
+    await delRefs(snap.docs.map(d => d.ref));
+    await db.collection('batches').doc(r.id).delete();
+  } catch (err) { setMsg(errText(err), true); }
+};
+$('clearAll').onclick = async () => {
+  if (!isAdmin) return;
+  if (!confirm('সব ব্যাচের সব রেজিস্ট্রেশন মুছে ফেলবেন?\nএটি আর ফেরানো যাবে না।')) return;
+  if (prompt('নিশ্চিত করতে CLEAR লিখুন') !== 'CLEAR') return;
+  try {
+    setMsg('সব মুছছে...');
+    const [a, b] = await Promise.all([db.collection('registrations').get(), db.collection('batches').get()]);
+    await delRefs([...a.docs, ...b.docs].map(d => d.ref));
+  } catch (err) { setMsg(errText(err), true); }
+};
+</script>
+</body>
+</html>

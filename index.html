@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muradpur Adarsha High School - Registration Card Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF Library for PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Firebase (registration save) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="firebase-reg.js"></script>
+</head>
+<body class="py-6 px-4 md:py-10 bg-slate-900 text-slate-100 font-['Hind_Siliguri',sans-serif] min-h-screen">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center space-x-2 bg-blue-500/10 border border-blue-500/20 px-4 py-1.5 rounded-full mb-3 text-blue-400 text-sm font-semibold">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Muradpur Adarsha High School</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-2">
+                Alumni Reunion 2026 Card Maker
+            </h1>
+            <p class="text-slate-400 text-base md:text-lg max-w-xl mx-auto">
+                This Website Was Created By Ridhoan Hossain Fahim.
+            </p>
+            <a href="leaderboard.html" class="inline-flex items-center gap-2 mt-4 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 text-amber-300 font-semibold px-5 py-2 rounded-full transition-colors">
+                <i class="fa-solid fa-trophy"></i> ব্যাচ র‍্যাংকিং / Leaderboard দেখুন
+            </a>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Form Input Controls Panel -->
+            <div class="lg:col-span-5 bg-slate-800/90 backdrop-blur border border-slate-700/60 p-6 md:p-8 rounded-2xl shadow-xl">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-700 pb-4">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-blue-400"></i> Information Form
+                    </h2>
+                    <!-- Reset Button -->
+                    <button type="button" onclick="resetAllData()" class="text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 font-medium">
+                        <i class="fa-solid fa-rotate-right"></i> Reset All
+                    </button>
+                </div>
+
+                <form id="cardForm" onsubmit="generateCard(event)" class="space-y-5">
+                    
+                    <!-- Profile Picture Upload Input -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">
+                            <i class="fa-solid fa-user-gear text-blue-400 mr-1.5"></i> Profile Picture Upload
+                        </label>
+                        <div class="relative group border-2 border-dashed border-slate-600 hover:border-blue-400 rounded-xl p-4 text-center cursor-pointer transition-colors bg-slate-900/50 flex flex-col items-center justify-center">
+                            <input type="file" id="photoInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="handlePhotoSelect(event)">
+                            
+                            <!-- Thumbnail Preview -->
+                            <div id="previewContainer" class="hidden mb-2 relative">
+                                <img id="userPhotoPreview" src="" alt="Profile Preview" class="w-20 h-20 object-cover rounded-xl border-2 border-blue-400 shadow-md">
+                            </div>
+
+                            <div id="uploadPlaceholder" class="flex flex-col items-center justify-center space-y-2">
+                                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                                </div>
+                                <p class="text-sm font-medium text-slate-300" id="uploadPhotoLabel">Click here to upload photo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Name Field -->
+                    <div>
+                        <label for="inputName" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-signature text-blue-400 mr-1.5"></i> Name
+                        </label>
+                        <input type="text" id="inputName" placeholder="E.g. Fahim Hossain" required oninput="saveInputs()"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all">
+                    </div>
+
+                    <!-- Batch Field -->
+                    <div>
+                        <label for="inputBatch" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-graduation-cap text-blue-400 mr-1.5"></i> Batch
+                        </label>
+                        <input type="text" id="inputBatch" placeholder="E.g. 2024-2025" required oninput="saveInputs()"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all">
+                    </div>
+
+                    <!-- Registration No. Field -->
+                    <div>
+                        <label for="inputReg" class="block text-sm font-semibold text-slate-300 mb-1.5">
+                            <i class="fa-solid fa-id-card text-blue-400 mr-1.5"></i> Registration No.
+                        </label>
+                        <input type="text" id="inputReg" placeholder="E.g. 05454" required oninput="saveInputs()"
+                            class="w-full bg-slate-900 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition-all">
+                    </div>
+
+                    <!-- Locked Venue Field -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+                            <span><i class="fa-solid fa-location-dot text-blue-400 mr-1.5"></i> Venue</span>
+                            <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded font-mono uppercase tracking-wider"><i class="fa-solid fa-lock text-[9px] mr-1"></i>Locked</span>
+                        </label>
+                        <input type="text" value="VENUE : SCHOOL PREMISES" readonly disabled
+                            class="w-full bg-slate-950/70 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-400 text-sm font-bold tracking-wide outline-none cursor-not-allowed select-none opacity-80">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-2">
+                        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 transition-all active:scale-[0.99]">
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                            <span>Submit & Create Card</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Live Output Canvas Container -->
+            <div class="lg:col-span-7 flex flex-col items-center justify-center">
+                
+                <div class="w-full flex items-center justify-between mb-3 px-2">
+                    <span class="text-sm font-medium text-slate-400 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Generated Card Result
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <!-- Download JPG Button -->
+                        <button id="downloadBtn" onclick="downloadCanvasCard()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-download"></i> JPG
+                        </button>
+                        <!-- Download PDF Button -->
+                        <button id="downloadPdfBtn" onclick="downloadPdfCard()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HTML5 Canvas Element -->
+                <div class="w-full flex flex-col justify-center items-center bg-slate-900/60 p-3 border border-slate-800 rounded-2xl min-h-[400px]">
+                    <canvas id="cardCanvas" class="max-w-full h-auto rounded-xl shadow-2xl border border-slate-700/50" style="display: none;"></canvas>
+                    
+                    <!-- Control Panels -->
+                    <div id="outputAdjustControls" class="hidden w-full mt-4 space-y-4">
+                        
+                        <!-- 1. Photo Controller -->
+                        <div class="bg-slate-800/90 border border-emerald-500/40 p-4 rounded-xl space-y-3 shadow-lg">
+                            <label class="block text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-image"></i> ১. ফটো কন্ট্রোলার (PHOTO CENTER ZOOM)</span>
+                                <button type="button" onclick="resetPhotoControls()" class="text-[10px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded transition-colors">
+                                    <i class="fa-solid fa-arrows-to-circle mr-1"></i>Reset Photo
+                                </button>
+                            </label>
+                            
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Photo Zoom Size</span>
+                                    <span id="zoomVal" class="text-emerald-400 font-bold font-mono">100%</span>
+                                </div>
+                                <input type="range" id="zoomRange" min="50" max="250" value="100" class="w-full accent-emerald-500 cursor-pointer" oninput="liveUpdateTransform()">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <span class="block text-xs text-slate-400 mb-1">Photo Move X (Left / Right)</span>
+                                    <input type="range" id="posXRange" min="-200" max="200" value="0" class="w-full accent-emerald-500 cursor-pointer" oninput="liveUpdateTransform()">
+                                </div>
+                                <div>
+                                    <span class="block text-xs text-slate-400 mb-1">Photo Move Y (Up / Down)</span>
+                                    <input type="range" id="posYRange" min="-200" max="200" value="0" class="w-full accent-emerald-500 cursor-pointer" oninput="liveUpdateTransform()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Border Controller (Default Values Updated as per Image) -->
+                        <div class="bg-slate-800/90 border border-blue-500/40 p-4 rounded-xl space-y-3 shadow-lg">
+                            <label class="block text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center justify-between">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-vector-square"></i> ২. বর্ডার কন্ট্রোলার (BORDER CENTER ZOOM & FRAME)</span>
+                                <button type="button" onclick="resetBorderControls()" class="text-[10px] bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset Border
+                                </button>
+                            </label>
+
+                            <!-- Center Border Zoom (Default: 119%) -->
+                            <div class="bg-blue-950/40 p-2.5 rounded-lg border border-blue-500/30">
+                                <div class="flex justify-between text-xs text-slate-300 mb-1">
+                                    <span class="font-bold flex items-center gap-1 text-blue-300"><i class="fa-solid fa-expand"></i> Center Border Zoom (Size)</span>
+                                    <span id="borderZoomVal" class="text-blue-400 font-bold font-mono">119%</span>
+                                </div>
+                                <input type="range" id="borderZoomRange" min="50" max="200" value="119" class="w-full accent-blue-400 cursor-pointer" oninput="liveUpdateTransform()">
+                            </div>
+
+                            <!-- Frame Center X (Default: 0.095) -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Frame Center X (Left / Right)</span>
+                                    <span id="xValDisp" class="text-blue-400 font-bold font-mono">0.095</span>
+                                </div>
+                                <input type="range" id="xRange" min="0.000" max="0.500" step="0.001" value="0.095" class="w-full accent-blue-500 cursor-pointer" oninput="liveUpdateTransform()">
+                            </div>
+
+                            <!-- Frame Center Y (Default: 0.416) -->
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>Frame Center Y (Up / Down)</span>
+                                    <span id="yValDisp" class="text-blue-400 font-bold font-mono">0.416</span>
+                                </div>
+                                <input type="range" id="yRange" min="0.200" max="0.700" step="0.001" value="0.416" class="w-full accent-blue-500 cursor-pointer" oninput="liveUpdateTransform()">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <!-- Base Width W (Default: 0.300) -->
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                        <span>Base Width (W)</span>
+                                        <span id="wValDisp" class="text-blue-400 font-bold font-mono">0.300</span>
+                                    </div>
+                                    <input type="range" id="wRange" min="0.100" max="0.600" step="0.001" value="0.300" class="w-full accent-blue-500 cursor-pointer" oninput="liveUpdateTransform()">
+                                </div>
+
+                                <!-- Base Height H (Default: 0.362) -->
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                        <span>Base Height (H)</span>
+                                        <span id="hValDisp" class="text-blue-400 font-bold font-mono">0.362</span>
+                                    </div>
+                                    <input type="range" id="hRange" min="0.100" max="0.600" step="0.001" value="0.362" class="w-full accent-blue-500 cursor-pointer" oninput="liveUpdateTransform()">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div id="placeholderBox" class="py-20 text-center text-slate-500">
+                        <i class="fa-solid fa-id-card-clip text-5xl mb-3 opacity-40"></i>
+                        <p class="text-sm">Submit click korle local <br><strong class="text-slate-300">Alumni Reunion 2026</strong> background-e card generate hobe</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript Handling Canvas Rendering & LocalStorage -->
+    <script>
+        const DEFAULT_BG_PATH = 'alumni-reunion-2026.png';          // download-er full quality template
+        const PREVIEW_BG_PATH = 'alumni-reunion-2026-preview.jpg';  // preview-r halka template (druto load hoy)
+        const VENUE_TEXT = 'VENUE : SCHOOL PREMISES';
+        let userPhotoObj = null;
+        const MAX_CARD_WIDTH = 1600;   // screen preview-r width (px)
+        const HD_CARD_WIDTH = 8192;    // download-er max width: 8K (template-er cheye boro hobe na)
+        const MAX_PHOTO_SIDE = 3600;   // upload kora photo-r max size (px)
+
+        function saveInputs() {
+            localStorage.setItem('alumni_name', document.getElementById('inputName').value);
+            localStorage.setItem('alumni_batch', document.getElementById('inputBatch').value);
+            localStorage.setItem('alumni_reg', document.getElementById('inputReg').value);
+        }
+
+        function resetAllData() {
+            if (confirm("Apni ki shob tothyo ebong upload kora picture muche (Reset) felte chan?")) {
+                localStorage.removeItem('alumni_name');
+                localStorage.removeItem('alumni_batch');
+                localStorage.removeItem('alumni_reg');
+                localStorage.removeItem('alumni_photo');
+
+                document.getElementById('cardForm').reset();
+                document.getElementById('previewContainer').classList.add('hidden');
+                document.getElementById('uploadPlaceholder').style.display = 'flex';
+                document.getElementById('uploadPhotoLabel').innerText = 'Click here to upload photo';
+                document.getElementById('outputAdjustControls').classList.add('hidden');
+                document.getElementById('cardCanvas').style.display = 'none';
+                document.getElementById('placeholderBox').style.display = 'block';
+                document.getElementById('downloadBtn').classList.add('hidden');
+                document.getElementById('downloadPdfBtn').classList.add('hidden');
+                userPhotoObj = null;
+            }
+        }
+
+        function resetPhotoControls() {
+            document.getElementById('zoomRange').value = 100;
+            document.getElementById('posXRange').value = 0;
+            document.getElementById('posYRange').value = 0;
+            liveUpdateTransform();
+        }
+
+        function resetBorderControls() {
+            document.getElementById('borderZoomRange').value = 119;
+            document.getElementById('xRange').value = 0.095;
+            document.getElementById('yRange').value = 0.416;
+            document.getElementById('wRange').value = 0.300;
+            document.getElementById('hRange').value = 0.362;
+            liveUpdateTransform();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedName = localStorage.getItem('alumni_name');
+            const savedBatch = localStorage.getItem('alumni_batch');
+            const savedReg = localStorage.getItem('alumni_reg');
+            const savedPhoto = localStorage.getItem('alumni_photo');
+
+            if (savedName) document.getElementById('inputName').value = savedName;
+            if (savedBatch) document.getElementById('inputBatch').value = savedBatch;
+            if (savedReg) document.getElementById('inputReg').value = savedReg;
+
+            if (savedPhoto) {
+                const img = new Image();
+                img.onload = function() {
+                    userPhotoObj = img;
+                    const previewImg = document.getElementById('userPhotoPreview');
+                    previewImg.src = savedPhoto;
+                    document.getElementById('previewContainer').classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    document.getElementById('uploadPhotoLabel').innerText = 'Saved Photo Loaded';
+                    
+                    if (savedName && savedBatch && savedReg) {
+                        triggerAutoGenerate();
+                    }
+                };
+                img.src = savedPhoto;
+            }
+        });
+
+        // Phone-er boro photo age choto kore neoa hobe
+        function handlePhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const original = new Image();
+
+            original.onload = () => {
+                const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(original.width, original.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(original.width * scale);
+                c.height = Math.round(original.height * scale);
+                const cx = c.getContext('2d');
+                cx.fillStyle = '#ffffff';
+                cx.fillRect(0, 0, c.width, c.height);
+                cx.drawImage(original, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+
+                const data = c.toDataURL('image/jpeg', 0.9);
+                try { localStorage.setItem('alumni_photo', data); }
+                catch (e) { localStorage.removeItem('alumni_photo'); }
+
+                const img = new Image();
+                img.onload = () => {
+                    userPhotoObj = img;
+                    document.getElementById('userPhotoPreview').src = data;
+                    document.getElementById('previewContainer').classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    resetPhotoControls();
+                    resetBorderControls();
+                };
+                img.src = data;
+            };
+            original.onerror = () => {
+                URL.revokeObjectURL(url);
+                alert('Ei photo-ti open kora jacche na. JPG ba PNG din.');
+            };
+            original.src = url;
+        }
+
+        function liveUpdateTransform() {
+            // Update Photo Controller Displays
+            const zoom = document.getElementById('zoomRange').value;
+            document.getElementById('zoomVal').innerText = zoom + '%';
+
+            // Update Border Controller Displays
+            const borderZoom = document.getElementById('borderZoomRange').value;
+            document.getElementById('borderZoomVal').innerText = borderZoom + '%';
+
+            const xVal = parseFloat(document.getElementById('xRange').value);
+            const yVal = parseFloat(document.getElementById('yRange').value);
+            const wVal = parseFloat(document.getElementById('wRange').value);
+            const hVal = parseFloat(document.getElementById('hRange').value);
+
+            document.getElementById('xValDisp').innerText = xVal.toFixed(3);
+            document.getElementById('yValDisp').innerText = yVal.toFixed(3);
+            document.getElementById('wValDisp').innerText = wVal.toFixed(3);
+            document.getElementById('hValDisp').innerText = hVal.toFixed(3);
+
+            triggerAutoGenerate();
+        }
+
+        // Background ekbar-i load ebong choto kore cache kora hobe
+        let bgCache = null;
+        let framePending = false;
+
+        // Page khulei halka preview template load kore rakhbe, tarpor pichone full template (download-er jonno)
+        window.addEventListener('load', () => {
+            loadBackground().then(() => setTimeout(() => { new Image().src = DEFAULT_BG_PATH; }, 1500)).catch(() => {});
+        });
+
+        function loadBackground() {
+            if (!bgCache) {
+                bgCache = new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, MAX_CARD_WIDTH / img.naturalWidth);
+                        const c = document.createElement('canvas');
+                        c.width = Math.round(img.naturalWidth * scale);
+                        c.height = Math.round(img.naturalHeight * scale);
+                        c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
+                        resolve(c);
+                    };
+                    img.onerror = () => { bgCache = null; reject(new Error('Background load hoyni')); };
+                    img.src = PREVIEW_BG_PATH;
+                });
+            }
+            return bgCache;
+        }
+
+        // Slider nara-le protibar notun kore image load hobe na
+        function triggerAutoGenerate() {
+            if (framePending) return;
+            framePending = true;
+            requestAnimationFrame(async () => {
+                try {
+                    const name = document.getElementById('inputName').value.trim();
+                    const batch = document.getElementById('inputBatch').value.trim();
+                    const reg = document.getElementById('inputReg').value.trim();
+                    if (userPhotoObj && name && batch && reg) {
+                        const bg = await loadBackground();
+                        renderOnCanvas(bg, userPhotoObj, name, batch, reg);
+                    }
+                } catch (err) {
+                    alert(err.message);
+                } finally {
+                    framePending = false;
+                }
+            });
+        }
+
+        async function generateCard(e) {
+            e.preventDefault();
+            if (!userPhotoObj) { alert('Prothome photo upload korun!'); return; }
+            saveInputs();
+            triggerAutoGenerate();
+            const v = id => document.getElementById(id).value;
+            const r = await saveRegistration({ name: v('inputName'), batch: v('inputBatch'), regNo: v('inputReg') });
+            if (r === 'error') alert('Online registration save hoyni, internet check korun.');
+        }
+
+        function renderOnCanvas(bgImg, userImg, name, batch, regNo) {
+            const canvas = document.getElementById('cardCanvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+            canvas.width = bgImg.width;
+            canvas.height = bgImg.height;
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Draw Background Image
+            ctx.drawImage(bgImg, 0, 0, w, h);
+
+            // Border Controller Values
+            const borderZoomVal = parseFloat(document.getElementById('borderZoomRange').value) / 100;
+            const baseXMultiplier = parseFloat(document.getElementById('xRange').value);
+            const baseYMultiplier = parseFloat(document.getElementById('yRange').value);
+            const baseWMultiplier = parseFloat(document.getElementById('wRange').value);
+            const baseHMultiplier = parseFloat(document.getElementById('hRange').value);
+
+            // Calculate Base Width and Height
+            const basePhotoW = w * baseWMultiplier;
+            const basePhotoH = h * baseHMultiplier;
+
+            // Apply Center-based Border Zooming
+            const photoW = basePhotoW * borderZoomVal;
+            const photoH = basePhotoH * borderZoomVal;
+
+            // Maintain exact Center of the frame during Border Zooming
+            const photoCenterX = w * baseXMultiplier + basePhotoW / 2;
+            const photoCenterY = h * baseYMultiplier + basePhotoH / 2;
+
+            const photoX = photoCenterX - photoW / 2;
+            const photoY = photoCenterY - photoH / 2;
+
+            ctx.save();
+            const radius = w * 0.022 * borderZoomVal; 
+            ctx.beginPath();
+            ctx.moveTo(photoX + radius, photoY);
+            ctx.lineTo(photoX + photoW - radius, photoY);
+            ctx.quadraticCurveTo(photoX + photoW, photoY, photoX + photoW, photoY + radius);
+            ctx.lineTo(photoX + photoW, photoY + photoH - radius);
+            ctx.quadraticCurveTo(photoX + photoW, photoY + photoH, photoX + photoW - radius, photoY + photoH);
+            ctx.lineTo(photoX + radius, photoY + photoH);
+            ctx.quadraticCurveTo(photoX, photoY + photoH, photoX, photoY + photoH - radius);
+            ctx.lineTo(photoX, photoY + radius);
+            ctx.quadraticCurveTo(photoX, photoY, photoX + radius, photoY);
+            ctx.closePath();
+            ctx.clip();
+
+            // Photo Controller Values (Center Zoom & Position Offset)
+            const zoomVal = parseFloat(document.getElementById('zoomRange').value) / 100;
+            const customOffsetX = (parseFloat(document.getElementById('posXRange').value) || 0) * (w / MAX_CARD_WIDTH);
+            const customOffsetY = (parseFloat(document.getElementById('posYRange').value) || 0) * (w / MAX_CARD_WIDTH);
+
+            const imgRatio = userImg.width / userImg.height;
+            const frameRatio = photoW / photoH;
+            let baseW, baseH;
+
+            if (imgRatio > frameRatio) {
+                baseH = photoH;
+                baseW = photoH * imgRatio;
+            } else {
+                baseW = photoW;
+                baseH = photoW / imgRatio;
+            }
+
+            const renderW = baseW * zoomVal;
+            const renderH = baseH * zoomVal;
+
+            // Keep photo centered inside the zoomed border
+            const renderX = photoX + (photoW - renderW) / 2 + customOffsetX;
+            const renderY = photoY + (photoH - renderH) / 2 + customOffsetY;
+
+            ctx.drawImage(userImg, renderX, renderY, renderW, renderH);
+            ctx.restore();
+
+            // Render Texts
+            ctx.fillStyle = "#0b2545";
+            ctx.font = `bold ${Math.round(w * 0.042)}px 'Playfair Display', serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(name, w * 0.730, h * 0.515);
+
+            ctx.font = `bold ${Math.round(w * 0.035)}px 'Playfair Display', Georgia, serif`;
+            ctx.textAlign = "left";
+            ctx.fillText(batch, w * 0.750, h * 0.613);
+
+            ctx.fillText(regNo, w * 0.875, h * 0.676);
+
+            // Render Venue Text
+            ctx.font = `bold ${Math.round(w * 0.024)}px 'Playfair Display', Georgia, serif`;
+            ctx.fillText(VENUE_TEXT, w * 0.500, h * 0.818);
+
+            document.getElementById('placeholderBox').style.display = 'none';
+            canvas.style.display = 'block';
+            document.getElementById('outputAdjustControls').classList.remove('hidden');
+            document.getElementById('downloadBtn').classList.remove('hidden');
+            document.getElementById('downloadPdfBtn').classList.remove('hidden');
+        }
+
+        // Download-er shomoy full resolution-e card banano, tarpor preview ager moto
+        function renderHD(maxWidth) {
+            return new Promise((resolve, reject) => {
+                const bg = new Image();
+                bg.onload = () => {
+                    try {
+                        const scale = Math.min(1, maxWidth / bg.naturalWidth);
+                        const big = document.createElement('canvas');
+                        big.width = Math.round(bg.naturalWidth * scale);
+                        big.height = Math.round(bg.naturalHeight * scale);
+                        big.getContext('2d', { willReadFrequently: true }).drawImage(bg, 0, 0, big.width, big.height);
+
+                        const val = id => document.getElementById(id).value.trim();
+                        renderOnCanvas(big, userPhotoObj, val('inputName'), val('inputBatch'), val('inputReg'));
+
+                        const canvas = document.getElementById('cardCanvas');
+                        const data = canvas.toDataURL('image/jpeg', 0.95);
+                        const size = { data, width: canvas.width, height: canvas.height };
+                        if (data.length < 1000) throw new Error('Ei phone eto boro card banate parche na');
+                        triggerAutoGenerate();
+                        resolve(size);
+                    } catch (err) {
+                        triggerAutoGenerate();
+                        reject(err);
+                    }
+                };
+                bg.onerror = () => reject(new Error('Background load hoyni'));
+                bg.src = DEFAULT_BG_PATH;
+            });
+        }
+
+        // 8K na parle choto size-e cheshta korbe ebong janiye debe
+        async function renderBest() {
+            let lastError;
+            for (const width of [HD_CARD_WIDTH, 3840, 2480]) {
+                try {
+                    const card = await renderHD(width);
+                    if (lastError) alert(`8K hoyni, tai ${card.width}x${card.height} size-e download hocche.`);
+                    return card;
+                } catch (err) {
+                    lastError = err;
+                }
+            }
+            throw lastError;
+        }
+
+        function fileName() {
+            const name = document.getElementById('inputName').value.trim() || 'Alumni';
+            return name.replace(/\s+/g, '_');
+        }
+
+        async function downloadCanvasCard() {
+            if (!userPhotoObj) { alert("Prothome Card generate korun!"); return; }
+            try {
+                const card = await renderBest();
+                const blob = await (await fetch(card.data)).blob();
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `Alumni_Card_${fileName()}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+            } catch (err) {
+                alert('Download hoyni: ' + err.message);
+            }
+        }
+
+        async function downloadPdfCard() {
+            if (!userPhotoObj) { alert("Prothome Card generate korun!"); return; }
+            try {
+                const card = await renderBest();
+                const { jsPDF } = window.jspdf;
+                const pdfW = 210;
+                const pdfH = (card.height * pdfW) / card.width;
+                const pdf = new jsPDF({
+                    orientation: pdfH > pdfW ? 'portrait' : 'landscape',
+                    unit: 'mm',
+                    format: [pdfW, pdfH]
+                });
+                pdf.addImage(card.data, 'JPEG', 0, 0, pdfW, pdfH, '', 'FAST');
+                pdf.save(`Alumni_Registration_Card_${fileName()}.pdf`);
+            } catch (err) {
+                alert('Download hoyni: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
