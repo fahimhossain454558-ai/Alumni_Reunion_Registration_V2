@@ -107,6 +107,20 @@ body.lock{overflow:hidden}
 .modal.kb .rem{margin:0 0 8px;font-size:13px}
 .modal.kb .lerr{min-height:0;margin:0 0 6px;font-size:12.5px}
 .modal.kb .lbtn{padding:12px}
+
+/* ===== Manual ranking form + export buttons ===== */
+.edit{flex:none;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer}
+.acts{display:flex;gap:6px;flex:none}
+.mform{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;text-align:left}
+.mform b{display:block;margin-bottom:10px;color:var(--ink);font-size:15px}
+.mform .mf{display:flex;gap:8px}
+.mform input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.mform .btn{width:100%;margin-top:10px}
+.mform small{display:block;margin-top:8px;color:var(--mut);font-size:12.5px;line-height:1.5}
+.mform .merr{margin:8px 0 0;font-size:13px;color:#be123c;min-height:0}
+.exp{display:flex;gap:10px;margin-top:16px}
+.exp .btn{flex:1;padding:12px;font-size:15px}
+.exp .btn:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -120,8 +134,22 @@ body.lock{overflow:hidden}
   <div id="podium" class="podium"></div>
   <div id="list"></div>
   <p id="msg" class="msg">লোড হচ্ছে...</p>
+  <div class="exp">
+    <button id="expPdf" class="btn" type="button">⬇ PDF Save</button>
+    <button id="expJpg" class="btn ghost" type="button">⬇ JPG Save</button>
+  </div>
   <div id="admBar" class="admbar" hidden>
     <div id="admWho"></div>
+    <div class="mform">
+      <b>➕ Manual Ranking যোগ করুন</b>
+      <div class="mf">
+        <input id="mBatch" placeholder="ব্যাচ (যেমন 2024)" autocomplete="off" autocapitalize="none" enterkeyhint="next">
+        <input id="mCount" placeholder="Registration" inputmode="numeric" autocomplete="off" enterkeyhint="done">
+      </div>
+      <button id="mSave" class="btn" type="button">Save / Update</button>
+      <div id="mErr" class="merr"></div>
+      <small>একই ব্যাচ আবার দিলে Registration সংখ্যা বদলে যাবে। Ranking সংখ্যা অনুযায়ী নিজে নিজে সাজবে। পুরনো ব্যাচ বদলাতে ✏️ চাপুন।</small>
+    </div>
     <button id="clearAll" class="btn red">🗑 Clear all</button>
     <button id="logout" class="btn ghost">Logout</button>
   </div>
@@ -189,7 +217,7 @@ function render(rows) {
     <div class="row ${i < 3 ? 'top' : ''}"><span class="rk">${bn(i + 1)}</span>
       <div class="mid"><div class="rt"><b>ব্যাচ ${esc(bn(r.label))}</b><span class="cnt">${bn(r.count)} জন</span></div>
       <div class="bar"><i style="width:${Math.max(4, r.count / max * 100)}%"></i></div></div>
-      ${isAdmin ? `<button class="del" data-i="${i}" title="এই ব্যাচ মুছুন">🗑</button>` : ''}</div>`).join('');
+      ${isAdmin ? `<div class="acts"><button class="edit" data-i="${i}" title="সংখ্যা বদলান">✏️</button><button class="del" data-i="${i}" title="মুছুন">🗑</button></div>` : ''}</div>`).join('');
   const total = rows.reduce((s, r) => s + r.count, 0);
   $('msg').className = 'msg';
   $('msg').textContent = rows.length ? `মোট ${bn(total)} জন রেজিস্ট্রেশন · ${bn(rows.length)}টি ব্যাচ` : 'এখনো কোনো রেজিস্ট্রেশন হয়নি।';
@@ -295,11 +323,25 @@ async function openDel(r) {
   try {
     const snap = await db.collection('registrations').where('batch', '==', r.label).get();
     D.regs = snap.docs.map(d => ({ ref: d.ref, id: d.id, ...d.data() })).sort((a, b) => ts(b.createdAt) - ts(a.createdAt));   // nothun age
-    pick(Math.min(1, D.regs.length));
+    D.manual = D.regs.length === 0;     // manual add kora batch: nam-shoho registration nei
+    if (D.manual) {
+      $('dList').innerHTML = '<p class="dload">এই ব্যাচটি manual যোগ করা (নাম-সহ রেজিস্ট্রেশন নেই)। সংখ্যা বদলাতে ✏️ ব্যবহার করুন, অথবা পুরো ব্যাচটি মুছে ফেলুন।</p>';
+      $('dNum').textContent = bn(r.count); $('dOf').textContent = 'জন';
+      $('dMinus').disabled = true; $('dPlus').disabled = true;
+      $('dGo').textContent = 'পুরো ব্যাচ মুছুন'; $('dGo').disabled = false;
+    } else pick(Math.min(1, D.regs.length));
   } catch (err) { $('dList').innerHTML = ''; $('dErr').textContent = errText(err); }
 }
 $('list').onclick = e => {
-  const btn = e.target.closest('.del'); if (!btn || !isAdmin) return;
+  if (!isAdmin) return;
+  const ed = e.target.closest('.edit');
+  if (ed) {
+    const r = ROWS[+ed.dataset.i]; if (!r) return;
+    $('mBatch').value = r.label; $('mCount').value = r.count; $('mErr').textContent = '';
+    $('mBatch').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('mCount').focus();
+    return;
+  }
+  const btn = e.target.closest('.del'); if (!btn) return;
   const r = ROWS[+btn.dataset.i]; if (r) openDel(r);
 };
 $('dMinus').onclick = () => pick(Math.max(0, D.sel.size - 1));
@@ -311,13 +353,19 @@ $('dList').onchange = e => {
 };
 $('dCancel').onclick = () => hideModal($('delModal'));
 $('dGo').onclick = async () => {
+  if (D.manual) {
+    if (!confirm(`ব্যাচ ${bn(D.row.label)} পুরোটা মুছে ফেলবেন?\nএটি আর ফেরানো যাবে না।`)) return;
+    try { $('dGo').disabled = true; await db.collection('batches').doc(D.row.id).delete(); hideModal($('delModal')); }
+    catch (err) { $('dErr').textContent = errText(err); $('dGo').disabled = false; }
+    return;
+  }
   const chosen = D.regs.filter(x => D.sel.has(x.id)), n = chosen.length; if (!n) return;
   const names = chosen.slice(0, 3).map(x => x.name || x.id).join(', ') + (n > 3 ? '...' : '');
   if (!confirm(`ব্যাচ ${bn(D.row.label)} থেকে ${bn(n)} জনকে মুছে ফেলবেন?\n${names}\nএটি আর ফেরানো যাবে না।`)) return;
   try {
     $('dGo').disabled = true; $('dErr').textContent = 'মুছছে...';
     await delRefs(chosen.map(x => x.ref));
-    const remain = D.regs.length - n, bref = db.collection('batches').doc(D.row.id);
+    const remain = Math.max(0, (D.row.count || 0) - n), bref = db.collection('batches').doc(D.row.id);
     if (remain > 0) await bref.update({ count: remain }); else await bref.delete();
     hideModal($('delModal'));
   } catch (err) { $('dErr').textContent = errText(err); $('dGo').disabled = false; }
@@ -332,6 +380,155 @@ $('clearAll').onclick = async () => {
     await delRefs([...a.docs, ...b.docs].map(d => d.ref));
   } catch (err) { setMsg(errText(err), true); }
 };
+
+// ===== Manual ranking: Batch + Registration sonkha, system nijei ranking sajabe =====
+const merr = t => { $('mErr').textContent = t; };
+$('mSave').onclick = async () => {
+  if (!isAdmin) return;
+  const label = batchLabel($('mBatch').value), count = parseInt(bnToEn($('mCount').value).trim(), 10), bid = safeId(label);
+  if (!label || !bid) return merr('ব্যাচ লিখুন (যেমন 2024)।');
+  if (!(count >= 1 && count <= 100000)) return merr('Registration সংখ্যা ১ বা তার বেশি দিন।');
+  try {
+    $('mSave').disabled = true; merr('');
+    await db.collection('batches').doc(bid).set({ label, count, lastAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+    $('mBatch').value = ''; $('mCount').value = ''; setMsg(`ব্যাচ ${bn(label)} → ${bn(count)} জন সেভ হয়েছে।`);
+  } catch (err) { merr(errText(err)); }
+  finally { $('mSave').disabled = false; }
+};
+$('mCount').addEventListener('keydown', e => { if (e.key === 'Enter') $('mSave').click(); });
+
+// ===== Ranking PDF / JPG: page-er screenshot na, data theke sorasori high-quality render =====
+const PW = 2480, PH = 3508, MX = 160, ROWH = 170, ROW1 = 1520, ROWN = 360, FOOT = 200;   // A4 @ 300dpi
+const FB = "'Hind Siliguri','Noto Sans Bengali',sans-serif", FS = "'Cormorant Garamond',Georgia,serif";
+const GOLD = '#d9b970', GOLD2 = '#f2dda6', TITLE = 'ব্যাচ র\u200D্যাংকিং';
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+const fitText = (c, t, maxW) => { if (c.measureText(t).width <= maxW) return t; while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+const spacing = (c, v) => { if ('letterSpacing' in c) c.letterSpacing = v; };
+const MEDALS = [['#f2dda6', '#c49a4a'], ['#f1f5f9', '#94a3b8'], ['#f5c9a0', '#b0703a']];
+
+function paintBg(c, W, H) {
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2a1c'); g.addColorStop(.5, '#081c13'); g.addColorStop(1, '#050f0a');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(W * .85, 0, 0, W * .85, 0, W * .9); g.addColorStop(0, 'rgba(31,107,74,.45)'); g.addColorStop(1, 'rgba(31,107,74,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(217,185,112,.55)'; c.lineWidth = 6; rr(c, 50, 50, W - 100, H - 100, 40); c.stroke();
+  c.strokeStyle = 'rgba(217,185,112,.2)'; c.lineWidth = 3; rr(c, 78, 78, W - 156, H - 156, 30); c.stroke();
+}
+function goldFill(c, x0, x1) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#c49a4a'); g.addColorStop(.5, '#f2dda6'); g.addColorStop(1, '#d2ae62'); return g; }
+
+function paintHeader(c, W, first, total, nb) {
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = GOLD; c.font = `600 46px ${FB}`; spacing(c, '14px');
+  c.fillText('GRAND REUNION 2026', W / 2, first ? 250 : 190); spacing(c, '0px');
+  c.font = `700 ${first ? 200 : 120}px ${FB}`; c.fillStyle = goldFill(c, W / 2 - 700, W / 2 + 700);
+  c.fillText(TITLE, W / 2, first ? 450 : 320);
+  if (first) {
+    c.fillStyle = '#c9d3cb'; c.font = `500 64px ${FB}`;
+    c.fillText(`মোট ${bn(total)} জন রেজিস্ট্রেশন · ${bn(nb)}টি ব্যাচ`, W / 2, 570);
+    c.fillStyle = '#9db0a4'; c.font = `500 48px ${FB}`;
+    c.fillText(new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 645);
+  }
+}
+function paintPodium(c, W, rows) {
+  const gap = 40, cw = (W - 2 * MX - 2 * gap) / 3, base = 1400, hs = [560, 680, 520], order = [1, 0, 2];
+  order.forEach((idx, k) => {
+    const r = rows[idx], h = hs[k], x = MX + k * (cw + gap), y = base - h, mid = x + cw / 2, first = idx === 0;
+    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, first ? 'rgba(217,185,112,.22)' : 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.03)');
+    c.fillStyle = g; rr(c, x, y, cw, h, 48); c.fill();
+    c.strokeStyle = first ? 'rgba(242,221,166,.9)' : 'rgba(217,185,112,.35)'; c.lineWidth = first ? 6 : 3; rr(c, x, y, cw, h, 48); c.stroke();
+    const my = y + 125, mg = c.createLinearGradient(mid - 75, my - 75, mid + 75, my + 75); mg.addColorStop(0, MEDALS[idx][0]); mg.addColorStop(1, MEDALS[idx][1]);
+    c.fillStyle = mg; c.beginPath(); c.arc(mid, my, 75, 0, Math.PI * 2); c.fill();
+    c.textAlign = 'center'; c.fillStyle = '#2a1c05'; c.font = `700 84px ${FS}`; c.fillText(String(idx + 1), mid, my + 28);
+    if (!r) { c.fillStyle = '#6f8478'; c.font = `600 90px ${FB}`; c.fillText('—', mid, y + h / 2 + 60); return; }
+    c.fillStyle = '#f3ecdc'; c.font = `700 84px ${FB}`; c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), cw - 60), mid, y + 290);
+    c.fillStyle = goldFill(c, x, x + cw); c.font = `700 ${first ? 210 : 170}px ${FB}`; c.fillText(bn(r.count), mid, y + (first ? 500 : 450));
+    c.fillStyle = '#9db0a4'; c.font = `500 46px ${FB}`; c.fillText('রেজিস্ট্রেশন', mid, y + (first ? 580 : 515));
+  });
+}
+function paintRow(c, W, y, i, r, max) {
+  const x = MX, w = W - 2 * MX, h = 150, top = i < 3;
+  c.fillStyle = top ? 'rgba(217,185,112,.12)' : 'rgba(255,255,255,.05)'; rr(c, x, y, w, h, 32); c.fill();
+  c.strokeStyle = top ? 'rgba(217,185,112,.55)' : 'rgba(217,185,112,.18)'; c.lineWidth = 3; rr(c, x, y, w, h, 32); c.stroke();
+  const cx = x + 85, cy = y + h / 2;
+  if (top) { const mg = c.createLinearGradient(cx - 50, cy - 50, cx + 50, cy + 50); mg.addColorStop(0, MEDALS[i][0]); mg.addColorStop(1, MEDALS[i][1]); c.fillStyle = mg; }
+  else c.fillStyle = 'rgba(255,255,255,.1)';
+  c.beginPath(); c.arc(cx, cy, 50, 0, Math.PI * 2); c.fill();
+  c.textAlign = 'center'; c.fillStyle = top ? '#2a1c05' : '#f3ecdc'; c.font = `700 52px ${FB}`; c.fillText(bn(i + 1), cx, cy + 18);
+  const lx = x + 175, rx = x + w - 50;
+  c.textAlign = 'right'; c.fillStyle = GOLD2; c.font = `700 62px ${FB}`; const ct = `${bn(r.count)} জন`; c.fillText(ct, rx, y + 78);
+  c.textAlign = 'left'; c.fillStyle = '#f3ecdc'; c.font = `700 62px ${FB}`; c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), rx - lx - c.measureText(ct).width - 80), lx, y + 78);
+  const bw = rx - lx; c.fillStyle = 'rgba(255,255,255,.1)'; rr(c, lx, y + 108, bw, 16, 8); c.fill();
+  c.fillStyle = goldFill(c, lx, lx + bw); rr(c, lx, y + 108, Math.max(24, bw * r.count / max), 16, 8); c.fill();
+}
+function paintPage(canvas, spec, info) {
+  const sc = spec.sc || 1; canvas.width = Math.round(PW * sc); canvas.height = Math.round(spec.H * sc);
+  const c = canvas.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0);
+  paintBg(c, PW, spec.H); paintHeader(c, PW, spec.first, info.total, info.rows.length);
+  if (spec.first) paintPodium(c, PW, info.rows);
+  let y = spec.first ? ROW1 : ROWN;
+  spec.rows.forEach((r, k) => { paintRow(c, PW, y, spec.offset + k, r, info.max); y += ROWH; });
+  c.textAlign = 'center'; c.fillStyle = '#7c9084'; c.font = `500 40px ${FB}`;
+  c.fillText(info.pages > 1 ? `Grand Reunion 2026 · ${bn(spec.no)} / ${bn(info.pages)}` : 'Grand Reunion 2026', PW / 2, spec.H - 115);
+}
+const toJpeg = canvas => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('jpeg')), 'image/jpeg', 0.98));
+
+// Choto PDF writer: prottek page-e full-quality JPEG boshano (kono library lage na)
+function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  const N = pages.length, W = 595.28;
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] /Count ${N} >>`);
+  pages.forEach((p, i) => {
+    const pid = 3 + 3 * i, cid = pid + 1, iid = pid + 2, H = +(W * p.h / p.w).toFixed(2), cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
+    obj(cid, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    offs[iid] = len;
+    push(`${iid} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);
+    push(p.jpg); push('\nendstream\nendobj\n');
+  });
+  const xr = len, total = 3 * N + 3; let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function exportRank(kind) {
+  const rows = ROWS.slice();
+  if (!rows.length) return setMsg('Ranking-e এখনো কোনো data নেই।', true);
+  const b1 = $('expPdf'), b2 = $('expJpg'), t1 = b1.textContent, t2 = b2.textContent;
+  b1.disabled = b2.disabled = true; (kind === 'pdf' ? b1 : b2).textContent = 'তৈরি হচ্ছে...';
+  try {
+    const smp = 'ব্যাচ র\u200D্যাংকিং মোট জন রেজিস্ট্রেশন ০১২৩৪৫৬৭৮৯';
+    await Promise.all([`700 60px "Hind Siliguri"`, `600 60px "Hind Siliguri"`, `500 60px "Hind Siliguri"`, `700 60px "Cormorant Garamond"`].map(f => document.fonts.load(f, smp)));
+    await document.fonts.ready;
+    const info = { rows, max: rows[0].count, total: rows.reduce((s, r) => s + r.count, 0), pages: 1 };
+    const stamp = new Date().toISOString().slice(0, 10), canvas = document.createElement('canvas');
+    if (kind === 'jpg') {                               // ekta lomba full-quality JPG
+      const H = Math.max(2400, ROW1 + rows.length * ROWH + FOOT), sc = Math.min(1, Math.sqrt(16e6 / (PW * H)));
+      paintPage(canvas, { rows, first: true, offset: 0, H, sc, no: 1 }, info);
+      saveBlob(await toJpeg(canvas), `batch-ranking-${stamp}.jpg`);
+    } else {                                            // A4 PDF, dorkar hole ekadhik page
+      const c1 = Math.floor((PH - ROW1 - FOOT) / ROWH), cn = Math.floor((PH - ROWN - FOOT) / ROWH), chunks = [rows.slice(0, c1)];
+      for (let i = c1; i < rows.length; i += cn) chunks.push(rows.slice(i, i + cn));
+      info.pages = chunks.length; const pages = []; let off = 0;
+      for (let p = 0; p < chunks.length; p++) {
+        paintPage(canvas, { rows: chunks[p], first: p === 0, offset: off, H: PH, no: p + 1 }, info); off += chunks[p].length;
+        const blob = await toJpeg(canvas); pages.push({ jpg: new Uint8Array(await blob.arrayBuffer()), w: canvas.width, h: canvas.height });
+      }
+      saveBlob(makePdf(pages), `batch-ranking-${stamp}.pdf`);
+    }
+    setMsg('Save হয়েছে।');
+  } catch (err) { console.error(err); setMsg('Save করা যায়নি, আবার চেষ্টা করুন।', true); }
+  finally { b1.disabled = b2.disabled = false; b1.textContent = t1; b2.textContent = t2; }
+}
+$('expPdf').onclick = () => exportRank('pdf');
+$('expJpg').onclick = () => exportRank('jpg');
 </script>
 </body>
 </html>
