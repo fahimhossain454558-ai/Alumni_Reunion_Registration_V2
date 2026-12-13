@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>ব্যাচ র‍্যাংকিং - Grand Reunion 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#10b981;--gd:#059669;--ink:#0f2a43;--mut:#64748b;--line:#e2e8f0;--gold:#f6d77a}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f1ea;color:var(--ink);font-family:'Hind Siliguri',sans-serif}
+body{margin:0;background:#f4f1ea;color:var(--ink);font-family:'Noto Sans Bengali','Hind Siliguri',sans-serif}
 .wrap{max-width:560px;margin:0 auto;padding:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 16px;box-shadow:0 6px 24px rgba(15,42,67,.06)}
 h1{margin:0 0 6px;font-size:28px}
@@ -130,7 +130,6 @@ body.lock{overflow:hidden}
     <button id="openLogin" class="btn ghost">🔐 Admin Login</button>
   </div>
   <h1>🏁 ব্যাচ র‍্যাংকিং</h1>
-  <p class="sub">সবচেয়ে বেশি রেজিস্ট্রেশন হওয়া ৩টি ব্যাচ ১ম, ২য়, ৩য় স্থানে। সমান হলে যে ব্যাচ আগে ওই সংখ্যায় পৌঁছেছে সে এগিয়ে।</p>
   <div id="podium" class="podium"></div>
   <div id="list"></div>
   <p id="msg" class="msg">লোড হচ্ছে...</p>
@@ -398,77 +397,95 @@ $('mSave').onclick = async () => {
 $('mCount').addEventListener('keydown', e => { if (e.key === 'Enter') $('mSave').click(); });
 
 // ===== Ranking PDF / JPG: page-er screenshot na, data theke sorasori high-quality render =====
-const PW = 2480, PH = 3508, MX = 160, ROWH = 170, ROW1 = 1520, ROWN = 360, FOOT = 200;   // A4 @ 300dpi
-const FB = "'Hind Siliguri','Noto Sans Bengali',sans-serif", FS = "'Cormorant Garamond',Georgia,serif";
-const GOLD = '#d9b970', GOLD2 = '#f2dda6', TITLE = 'ব্যাচ র\u200D্যাংকিং';
+const PW = 2480, PH = 3508, ROW1 = 1500, ROWN = 400, ROWH = 190, FOOT = 220;   // A4 @ 300dpi
+const FB = "'Noto Sans Bengali','Hind Siliguri',sans-serif";
+const X0 = 200, X1 = 2280;                                                       // card-er bhitorer lekha-r bam/dan seema
+const INK = '#0f2a43', MUT = '#64748b', GD = '#059669', GG = '#10b981', LINE = '#e2e8f0';
+const MEDALS = [['#f6d77a', '#e0a526', '#c2710c'], ['#e5e7eb', '#9ca3af', '#6b7280'], ['#f4a259', '#c2672a', '#8a3f10']];
+const ORD3 = ['১ম', '২য়', '৩য়'];
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
 const fitText = (c, t, maxW) => { if (c.measureText(t).width <= maxW) return t; while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
-const spacing = (c, v) => { if ('letterSpacing' in c) c.letterSpacing = v; };
-const MEDALS = [['#f2dda6', '#c49a4a'], ['#f1f5f9', '#94a3b8'], ['#f5c9a0', '#b0703a']];
-
-function paintBg(c, W, H) {
-  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2a1c'); g.addColorStop(.5, '#081c13'); g.addColorStop(1, '#050f0a');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  g = c.createRadialGradient(W * .85, 0, 0, W * .85, 0, W * .9); g.addColorStop(0, 'rgba(31,107,74,.45)'); g.addColorStop(1, 'rgba(31,107,74,0)');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = 'rgba(217,185,112,.55)'; c.lineWidth = 6; rr(c, 50, 50, W - 100, H - 100, 40); c.stroke();
-  c.strokeStyle = 'rgba(217,185,112,.2)'; c.lineWidth = 3; rr(c, 78, 78, W - 156, H - 156, 30); c.stroke();
+function wrapLines(c, text, maxW) {
+  const out = []; let line = '';
+  text.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+  if (line) out.push(line); return out;
 }
-function goldFill(c, x0, x1) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#c49a4a'); g.addColorStop(.5, '#f2dda6'); g.addColorStop(1, '#d2ae62'); return g; }
+function greenFill(c, x0, x1) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, GD); g.addColorStop(1, GG); return g; }
 
-function paintHeader(c, W, first, total, nb) {
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = GOLD; c.font = `600 46px ${FB}`; spacing(c, '14px');
-  c.fillText('GRAND REUNION 2026', W / 2, first ? 250 : 190); spacing(c, '0px');
-  c.font = `700 ${first ? 200 : 120}px ${FB}`; c.fillStyle = goldFill(c, W / 2 - 700, W / 2 + 700);
-  c.fillText(TITLE, W / 2, first ? 450 : 320);
-  if (first) {
-    c.fillStyle = '#c9d3cb'; c.font = `500 64px ${FB}`;
-    c.fillText(`মোট ${bn(total)} জন রেজিস্ট্রেশন · ${bn(nb)}টি ব্যাচ`, W / 2, 570);
-    c.fillStyle = '#9db0a4'; c.font = `500 48px ${FB}`;
-    c.fillText(new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 645);
+// Medal: nil ribbon + gol poisha (page-er medal-er moto)
+function medal(c, cx, cy, s, i) {
+  const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], k) => k ? c.lineTo(cx + x * s, cy + y * s) : c.moveTo(cx + x * s, cy + y * s)); c.closePath(); c.fill(); };
+  poly([[-1.05, -2.1], [-.38, -2.1], [.3, -.5], [-.45, -.5]], '#2f5fd0');
+  poly([[1.05, -2.1], [.38, -2.1], [-.3, -.5], [.45, -.5]], '#4b83ea');
+  const g = c.createLinearGradient(cx - s, cy - s, cx + s, cy + s); g.addColorStop(0, MEDALS[i][0]); g.addColorStop(1, MEDALS[i][1]);
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, s, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = MEDALS[i][1]; c.lineWidth = s * .09; c.beginPath(); c.arc(cx, cy, s * .78, 0, Math.PI * 2); c.stroke();
+  c.textAlign = 'center'; c.fillStyle = MEDALS[i][2]; c.font = `700 ${s * 1.05}px ${FB}`; c.fillText(String(i + 1), cx, cy + s * .37);
+}
+// Cheque-r potaka 🏁
+function flag(c, x, y) {
+  c.fillStyle = '#94a3b8'; rr(c, x, y, 12, 170, 6); c.fill();
+  const n = 32;
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) {
+    c.fillStyle = (r + k) % 2 ? '#fff' : '#1f2937'; c.fillRect(x + 12 + k * n, y + 6 + r * n + Math.sin(k * .9) * 5, n, n);
   }
+  c.strokeStyle = '#cbd5e1'; c.lineWidth = 3; c.strokeRect(x + 12, y + 6, n * 5, n * 4);
 }
-function paintPodium(c, W, rows) {
-  const gap = 40, cw = (W - 2 * MX - 2 * gap) / 3, base = 1400, hs = [560, 680, 520], order = [1, 0, 2];
-  order.forEach((idx, k) => {
-    const r = rows[idx], h = hs[k], x = MX + k * (cw + gap), y = base - h, mid = x + cw / 2, first = idx === 0;
-    const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, first ? 'rgba(217,185,112,.22)' : 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.03)');
-    c.fillStyle = g; rr(c, x, y, cw, h, 48); c.fill();
-    c.strokeStyle = first ? 'rgba(242,221,166,.9)' : 'rgba(217,185,112,.35)'; c.lineWidth = first ? 6 : 3; rr(c, x, y, cw, h, 48); c.stroke();
-    const my = y + 125, mg = c.createLinearGradient(mid - 75, my - 75, mid + 75, my + 75); mg.addColorStop(0, MEDALS[idx][0]); mg.addColorStop(1, MEDALS[idx][1]);
-    c.fillStyle = mg; c.beginPath(); c.arc(mid, my, 75, 0, Math.PI * 2); c.fill();
-    c.textAlign = 'center'; c.fillStyle = '#2a1c05'; c.font = `700 84px ${FS}`; c.fillText(String(idx + 1), mid, my + 28);
-    if (!r) { c.fillStyle = '#6f8478'; c.font = `600 90px ${FB}`; c.fillText('—', mid, y + h / 2 + 60); return; }
-    c.fillStyle = '#f3ecdc'; c.font = `700 84px ${FB}`; c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), cw - 60), mid, y + 290);
-    c.fillStyle = goldFill(c, x, x + cw); c.font = `700 ${first ? 210 : 170}px ${FB}`; c.fillText(bn(r.count), mid, y + (first ? 500 : 450));
-    c.fillStyle = '#9db0a4'; c.font = `500 46px ${FB}`; c.fillText('রেজিস্ট্রেশন', mid, y + (first ? 580 : 515));
-  });
-}
-function paintRow(c, W, y, i, r, max) {
-  const x = MX, w = W - 2 * MX, h = 150, top = i < 3;
-  c.fillStyle = top ? 'rgba(217,185,112,.12)' : 'rgba(255,255,255,.05)'; rr(c, x, y, w, h, 32); c.fill();
-  c.strokeStyle = top ? 'rgba(217,185,112,.55)' : 'rgba(217,185,112,.18)'; c.lineWidth = 3; rr(c, x, y, w, h, 32); c.stroke();
-  const cx = x + 85, cy = y + h / 2;
-  if (top) { const mg = c.createLinearGradient(cx - 50, cy - 50, cx + 50, cy + 50); mg.addColorStop(0, MEDALS[i][0]); mg.addColorStop(1, MEDALS[i][1]); c.fillStyle = mg; }
-  else c.fillStyle = 'rgba(255,255,255,.1)';
-  c.beginPath(); c.arc(cx, cy, 50, 0, Math.PI * 2); c.fill();
-  c.textAlign = 'center'; c.fillStyle = top ? '#2a1c05' : '#f3ecdc'; c.font = `700 52px ${FB}`; c.fillText(bn(i + 1), cx, cy + 18);
-  const lx = x + 175, rx = x + w - 50;
-  c.textAlign = 'right'; c.fillStyle = GOLD2; c.font = `700 62px ${FB}`; const ct = `${bn(r.count)} জন`; c.fillText(ct, rx, y + 78);
-  c.textAlign = 'left'; c.fillStyle = '#f3ecdc'; c.font = `700 62px ${FB}`; c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), rx - lx - c.measureText(ct).width - 80), lx, y + 78);
-  const bw = rx - lx; c.fillStyle = 'rgba(255,255,255,.1)'; rr(c, lx, y + 108, bw, 16, 8); c.fill();
-  c.fillStyle = goldFill(c, lx, lx + bw); rr(c, lx, y + 108, Math.max(24, bw * r.count / max), 16, 8); c.fill();
-}
+
 function paintPage(canvas, spec, info) {
-  const sc = spec.sc || 1; canvas.width = Math.round(PW * sc); canvas.height = Math.round(spec.H * sc);
-  const c = canvas.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0);
-  paintBg(c, PW, spec.H); paintHeader(c, PW, spec.first, info.total, info.rows.length);
-  if (spec.first) paintPodium(c, PW, info.rows);
+  const sc = spec.sc || 1, H = spec.H; canvas.width = Math.round(PW * sc); canvas.height = Math.round(H * sc);
+  const c = canvas.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0); c.textBaseline = 'alphabetic';
+  c.fillStyle = '#f4f1ea'; c.fillRect(0, 0, PW, H);                                   // page-er background
+  c.save(); c.shadowColor = 'rgba(15,42,67,.10)'; c.shadowBlur = 70; c.shadowOffsetY = 24;
+  c.fillStyle = '#fff'; rr(c, 80, 80, PW - 160, H - 160, 72); c.fill(); c.restore();    // safed card
+  c.strokeStyle = LINE; c.lineWidth = 4; rr(c, 80, 80, PW - 160, H - 160, 72); c.stroke();
+
+  // upor-er line: ● Grand Reunion 2026 ............ tarikh
+  c.fillStyle = GG; c.beginPath(); c.arc(X0 + 14, 232, 14, 0, Math.PI * 2); c.fill();
+  c.textAlign = 'left'; c.fillStyle = GD; c.font = `600 48px ${FB}`; c.fillText('Grand Reunion 2026', X0 + 48, 249);
+  c.textAlign = 'right'; c.fillStyle = MUT; c.font = `500 46px ${FB}`;
+  c.fillText(new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }), X1, 249);
+
+  c.textAlign = 'left'; c.fillStyle = INK;
+  if (spec.first) {
+    flag(c, X0, 300); c.fillStyle = INK; c.font = `700 140px ${FB}`; c.fillText('ব্যাচ র\u200D্যাংকিং', X0 + 260, 450);
+    // podium
+    const gap = 30, cw = (X1 - X0 - 2 * gap) / 3, base = 1400, hs = [700, 780, 700], ord = [1, 0, 2];
+    ord.forEach((idx, k) => {
+      const r = info.rows[idx], h = hs[k], x = X0 + k * (cw + gap), y = base - h, mid = x + cw / 2, top = idx === 0;
+      c.save();
+      if (top) { c.shadowColor = 'rgba(246,215,122,.55)'; c.shadowBlur = 50; c.shadowOffsetY = 14; }
+      c.fillStyle = top ? '#fffbea' : '#f5f8fd'; rr(c, x, y, cw, h, 60); c.fill(); c.restore();
+      c.strokeStyle = top ? '#f6d77a' : LINE; c.lineWidth = top ? 6 : 4; rr(c, x, y, cw, h, 60); c.stroke();
+      const ms = top ? 62 : 52; medal(c, mid, y + (top ? 215 : 190), ms, idx);
+      c.textAlign = 'center'; c.fillStyle = MUT; c.font = `500 46px ${FB}`; c.fillText(`${ORD3[idx]} স্থান`, mid, y + (top ? 345 : 315));
+      if (!r) { c.fillStyle = '#94a3b8'; c.font = `600 90px ${FB}`; c.fillText('—', mid, y + h - 140); return; }
+      c.fillStyle = INK; c.font = `700 ${top ? 68 : 60}px ${FB}`; c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), cw - 50), mid, y + (top ? 440 : 405));
+      c.fillStyle = GD; c.font = `700 ${top ? 190 : 150}px ${FB}`; c.fillText(bn(r.count), mid, y + (top ? 625 : 560));
+      c.fillStyle = MUT; c.font = `400 44px ${FB}`; c.fillText('রেজিস্ট্রেশন', mid, y + (top ? 700 : 625));
+    });
+  } else {
+    c.font = `700 110px ${FB}`; c.fillText('ব্যাচ র\u200D্যাংকিং', X0, 370);
+  }
+
+  // list
   let y = spec.first ? ROW1 : ROWN;
-  spec.rows.forEach((r, k) => { paintRow(c, PW, y, spec.offset + k, r, info.max); y += ROWH; });
-  c.textAlign = 'center'; c.fillStyle = '#7c9084'; c.font = `500 40px ${FB}`;
-  c.fillText(info.pages > 1 ? `Grand Reunion 2026 · ${bn(spec.no)} / ${bn(info.pages)}` : 'Grand Reunion 2026', PW / 2, spec.H - 115);
+  spec.rows.forEach((r, k) => {
+    const i = spec.offset + k, top = i < 3, cy = y + 92, lx = X0 + 190;
+    c.fillStyle = top ? '#fff3c4' : '#eef3fa'; c.beginPath(); c.arc(X0 + 76, cy, 76, 0, Math.PI * 2); c.fill();
+    c.textAlign = 'center'; c.fillStyle = INK; c.font = `700 58px ${FB}`; c.fillText(bn(i + 1), X0 + 76, cy + 21);
+    c.textAlign = 'right'; c.fillStyle = GD; c.font = `700 62px ${FB}`; const ct = `${bn(r.count)} জন`; c.fillText(ct, X1, y + 84);
+    c.textAlign = 'left'; c.fillStyle = INK; c.font = `700 66px ${FB}`;
+    c.fillText(fitText(c, 'ব্যাচ ' + bn(r.label), X1 - lx - c.measureText(ct).width - 60), lx, y + 84);
+    const bw = X1 - lx; c.fillStyle = '#eaf0f7'; rr(c, lx, y + 114, bw, 24, 12); c.fill();
+    c.fillStyle = greenFill(c, lx, lx + bw); rr(c, lx, y + 114, Math.max(26, bw * r.count / info.max), 24, 12); c.fill();
+    c.strokeStyle = LINE; c.lineWidth = 3; c.setLineDash([12, 12]); c.beginPath(); c.moveTo(X0, y + ROWH - 12); c.lineTo(X1, y + ROWH - 12); c.stroke(); c.setLineDash([]);
+    y += ROWH;
+  });
+
+  // niche: mot sonkha (+ page no.)
+  c.textAlign = 'center'; c.fillStyle = MUT; c.font = `400 46px ${FB}`;
+  c.fillText(`মোট ${bn(info.total)} জন রেজিস্ট্রেশন · ${bn(info.rows.length)}টি ব্যাচ` + (info.pages > 1 ? ` · পৃষ্ঠা ${bn(spec.no)}/${bn(info.pages)}` : ''), PW / 2, H - 80 - 85);
 }
 const toJpeg = canvas => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('jpeg')), 'image/jpeg', 0.98));
 
@@ -505,7 +522,7 @@ async function exportRank(kind) {
   b1.disabled = b2.disabled = true; (kind === 'pdf' ? b1 : b2).textContent = 'তৈরি হচ্ছে...';
   try {
     const smp = 'ব্যাচ র\u200D্যাংকিং মোট জন রেজিস্ট্রেশন ০১২৩৪৫৬৭৮৯';
-    await Promise.all([`700 60px "Hind Siliguri"`, `600 60px "Hind Siliguri"`, `500 60px "Hind Siliguri"`, `700 60px "Cormorant Garamond"`].map(f => document.fonts.load(f, smp)));
+    await Promise.all([`700 60px "Noto Sans Bengali"`, `600 60px "Noto Sans Bengali"`, `500 60px "Noto Sans Bengali"`, `400 60px "Noto Sans Bengali"`].map(f => document.fonts.load(f, smp)));
     await document.fonts.ready;
     const info = { rows, max: rows[0].count, total: rows.reduce((s, r) => s + r.count, 0), pages: 1 };
     const stamp = new Date().toISOString().slice(0, 10), canvas = document.createElement('canvas');
