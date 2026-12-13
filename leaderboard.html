@@ -2,9 +2,9 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>ব্যাচ র‍্যাংকিং - Grand Reunion 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#10b981;--gd:#059669;--ink:#0f2a43;--mut:#64748b;--line:#e2e8f0;--gold:#f6d77a}
 *{box-sizing:border-box}
@@ -46,16 +46,55 @@ h1{margin:0 0 6px;font-size:28px}
 .topbar .btn{padding:6px 12px;font-size:13px}
 .admbar{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);text-align:center;font-size:13px;color:var(--mut)}
 .admbar .btn{margin-top:8px}
-.modal{position:fixed;inset:0;background:rgba(15,42,67,.55);display:grid;place-items:center;padding:16px;z-index:50}
-.box{background:#fff;border-radius:18px;padding:22px 18px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-.box h2{margin:0 0 4px;font-size:22px}
-.box p{margin:0 0 14px;color:var(--mut);font-size:14px}
-.box input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
-.box .btn{margin-top:2px}
-.rem{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px}
-.box .rem input{width:auto;margin:0}
-.lerr{color:#be123c;font-size:13px;min-height:18px;margin:0 0 8px}
 [hidden]{display:none!important}
+
+/* ===== Luxury login popup ===== */
+body.lock{overflow:hidden}
+.modal{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:50;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;padding:16px;background:radial-gradient(60rem 30rem at 80% -10%,#1f6b4a66,transparent 70%),rgba(4,16,11,.82);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lux{position:relative;margin:auto;width:100%;max-width:380px;padding:26px 22px 22px;border-radius:22px;color:#f3ecdc;
+  border:1px solid rgba(217,185,112,.45);background:linear-gradient(180deg,#12301f,#0a1b13);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(242,221,166,.18)}
+.lux::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,185,112,.18);border-radius:17px;pointer-events:none}
+.seal{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:#2a1c05;
+  background:linear-gradient(135deg,#c49a4a,#f2dda6 55%,#d2ae62);box-shadow:0 8px 24px rgba(217,185,112,.35)}
+.seal svg{width:26px;height:26px}
+.lux h2{margin:0;text-align:center;font:700 30px/1.1 'Cormorant Garamond',Georgia,serif;letter-spacing:.02em;color:#f2dda6}
+.lux .tag{margin:4px 0 0;text-align:center;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#d9b970}
+.lux .desc{margin:14px 0 16px;text-align:center;font-size:13.5px;line-height:1.55;color:#9db0a4}
+.fld{position:relative;margin-bottom:11px}
+.fld input{width:100%;font:inherit;font-size:16px;color:#f3ecdc;padding:14px 46px 14px 16px;border-radius:13px;
+  border:1px solid rgba(217,185,112,.3);background:rgba(255,255,255,.05);outline:none;transition:border-color .2s,box-shadow .2s}
+.fld input::placeholder{color:#6f8478}
+.fld input:focus{border-color:#f2dda6;box-shadow:0 0 0 3px rgba(217,185,112,.18)}
+.eye{position:absolute;right: 6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:#d9b970;font-size:18px;cursor:pointer}
+.rem{display:flex;align-items:center;gap:9px;margin:2px 0 14px;font-size:13.5px;color:#c9d3cb;cursor:pointer}
+.rem input{width:18px;height:18px;accent-color:#d9b970;margin:0}
+.lerr{min-height:18px;margin:0 0 8px;text-align:center;font-size:13px;color:#ff9aa8}
+.lbtn{width:100%;font:inherit;font-weight:700;font-size:16px;padding:14px;border:0;border-radius:13px;cursor:pointer;color:#1a1407;
+  background:linear-gradient(100deg,#c49a4a,#f2dda6 55%,#d2ae62);box-shadow:0 8px 26px rgba(217,185,112,.28)}
+.lbtn:active{transform:translateY(1px)}
+.lbtn:disabled{opacity:.6}
+.lghost{width:100%;margin-top:10px;font:inherit;font-weight:600;font-size:14px;padding:12px;border-radius:13px;cursor:pointer;
+  color:#f2dda6;background:transparent;border:1px solid rgba(217,185,112,.4)}
+
+/* ===== Delete popup (quantity) ===== */
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 6px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(217,185,112,.55);background:rgba(255,255,255,.05);color:#f2dda6;font-size:26px;line-height:1;cursor:pointer}
+.stepper button:disabled{opacity:.3}
+.stepper .sn{min-width:92px;text-align:center}
+.stepper b{display:block;font:700 44px/1 'Cormorant Garamond',Georgia,serif;color:#f2dda6}
+.stepper small{color:#9db0a4;font-size:13px}
+.dhint{margin:8px 0 8px;text-align:center;font-size:12.5px;color:#9db0a4}
+.dlist{max-height:34dvh;overflow-y:auto;margin:0 0 12px;border:1px solid rgba(217,185,112,.2);border-radius:13px;background:rgba(0,0,0,.18)}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(217,185,112,.12);cursor:pointer;font-size:14px}
+.drow:last-child{border-bottom:0}
+.drow input{width:18px;height:18px;accent-color:#be123c;margin:0;flex:none}
+.drow .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f3ecdc}
+.drow .dr{flex:none;color:#d9b970;font-size:12.5px}
+.dload{margin:0;padding:18px;text-align:center;color:#9db0a4;font-size:13px}
+.lbtn.red{background:linear-gradient(100deg,#9f1239,#e11d48);color:#fff;box-shadow:0 8px 26px rgba(190,18,60,.35)}
 </style>
 </head>
 <body>
@@ -77,17 +116,38 @@ h1{margin:0 0 6px;font-size:28px}
   <p class="stat"><a href="./" style="color:var(--gd);font-weight:600;text-decoration:none">← কার্ড তৈরি করুন / রেজিস্ট্রেশন</a></p>
 </section></main>
 
+<!-- Delete popup -->
+<div id="delModal" class="modal" hidden>
+  <div class="lux">
+    <h2 id="dTitle">ব্যাচ</h2>
+    <div class="tag">কতজন মুছবেন?</div>
+    <div class="stepper">
+      <button id="dMinus" type="button" aria-label="কমান">−</button>
+      <div class="sn"><b id="dNum">0</b><small id="dOf"></small></div>
+      <button id="dPlus" type="button" aria-label="বাড়ান">+</button>
+    </div>
+    <p class="dhint">+/− চাপলে সবচেয়ে নতুন রেজিস্ট্রেশন থেকে select হবে। নির্দিষ্ট কাউকে মুছতে নিচে tick দিন।</p>
+    <div id="dList" class="dlist"></div>
+    <div id="dErr" class="lerr"></div>
+    <button id="dGo" class="lbtn red" type="button">Delete</button>
+    <button id="dCancel" class="lghost" type="button">বাতিল</button>
+  </div>
+</div>
+
 <!-- Login popup -->
 <div id="modal" class="modal" hidden>
-  <form id="loginForm" class="box">
-    <h2>🔐 Admin Login</h2>
-    <p>Login করলে ব্যাচ অনুযায়ী ও Clear all করে মুছতে পারবেন। Login ছাড়া শুধু র‍্যাংকিং দেখা যাবে।</p>
-    <input id="user" name="username" placeholder="Username" autocomplete="username" required>
-    <input id="pass" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+  <form id="loginForm" class="lux" autocomplete="on">
+    <div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h2>Admin Login</h2>
+    <div class="tag">Grand Reunion 2026</div>
+    <p class="desc">Login করলে ব্যাচ অনুযায়ী ও Clear all করে মুছতে পারবেন। Login ছাড়া শুধু র‍্যাংকিং দেখা যাবে।</p>
+    <div class="fld"><input id="user" name="username" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></div>
+    <div class="fld"><input id="pass" name="password" type="password" placeholder="Password" autocomplete="current-password" enterkeyhint="go" required>
+      <button id="eye" class="eye" type="button" aria-label="Password দেখান">👁</button></div>
     <label class="rem"><input id="remember" type="checkbox" checked> Login মনে রাখুন (এই browser-এ)</label>
     <div id="lerr" class="lerr"></div>
-    <button class="btn full" type="submit">Login</button>
-    <button id="viewOnly" class="btn ghost full" type="button" style="margin-top:8px">Login ছাড়া শুধু দেখুন</button>
+    <button id="loginBtn" class="lbtn" type="submit">Login</button>
+    <button id="viewOnly" class="lghost" type="button">Login ছাড়া শুধু দেখুন</button>
   </form>
 </div>
 
@@ -140,8 +200,26 @@ const auth = firebase.auth();
 const EMAIL_DOMAIN = '@reunion.local';        // "Admin" username -> admin@reunion.local
 const setMsg = (t, err) => { $('msg').className = 'msg' + (err ? ' err' : ''); $('msg').textContent = t; };
 const errText = e => e.code === 'permission-denied' ? 'শুধু Admin মুছতে পারবে।' : 'কিছু একটা ভুল হয়েছে, আবার চেষ্টা করুন।';
-const openModal = () => { $('lerr').textContent = ''; $('modal').hidden = false; $('user').focus(); };
-const closeModal = () => { $('modal').hidden = true; };
+// Keyboard on hole popup visual viewport-er moto fit hoy, tai button kete jay na
+const vv = window.visualViewport;
+function fitModals() {
+  document.querySelectorAll('.modal').forEach(m => {
+    if (m.hidden) return;
+    if (vv) { m.style.height = vv.height + 'px'; m.style.top = vv.offsetTop + 'px'; }
+  });
+}
+if (vv) { vv.addEventListener('resize', fitModals); vv.addEventListener('scroll', fitModals); }
+const showModal = m => { m.hidden = false; document.body.classList.add('lock'); fitModals(); };
+const hideModal = m => {
+  m.hidden = true; m.style.height = ''; m.style.top = '';
+  if (![...document.querySelectorAll('.modal')].some(x => !x.hidden)) document.body.classList.remove('lock');
+};
+document.querySelectorAll('#loginForm input').forEach(el => el.addEventListener('focus', () => {
+  setTimeout(() => { fitModals(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300);
+}));
+const openModal = () => { $('lerr').textContent = ''; showModal($('modal')); };
+const closeModal = () => hideModal($('modal'));
+$('eye').onclick = () => { const p = $('pass'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('eye').textContent = show ? '🙈' : '👁'; };
 
 let firstAuth = true;
 auth.onAuthStateChanged(u => {
@@ -159,12 +237,13 @@ $('loginForm').onsubmit = async e => {
   e.preventDefault();
   const u = $('user').value.trim().toLowerCase();
   try {
-    $('lerr').textContent = 'Login হচ্ছে...';
+    $('lerr').textContent = 'Login হচ্ছে...'; $('loginBtn').disabled = true;
     // "মনে রাখুন" tick thakle browser bondho korleo login thakbe, na hole tab bondho hole logout
     await auth.setPersistence($('remember').checked ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION);
     await auth.signInWithEmailAndPassword(u.includes('@') ? u : u + EMAIL_DOMAIN, $('pass').value);
     $('pass').value = '';
   } catch (err) { $('lerr').textContent = 'Username বা Password ভুল।'; }
+  finally { $('loginBtn').disabled = false; }
 };
 $('logout').onclick = () => { sessionStorage.removeItem('viewOnly'); auth.signOut(); };
 
@@ -173,16 +252,58 @@ async function delRefs(refs) {            // 400-ta kore batch delete (limit 500
     const b = db.batch(); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
   }
 }
-$('list').onclick = async e => {
-  const btn = e.target.closest('.del'); if (!btn || !isAdmin) return;
-  const r = ROWS[+btn.dataset.i]; if (!r) return;
-  if (!confirm(`ব্যাচ ${bn(r.label)}-এর ${bn(r.count)}টি রেজিস্ট্রেশন মুছে ফেলবেন?\nএটি আর ফেরানো যাবে না।`)) return;
+// ===== Batch theke kotojon mushben (porimap) =====
+let D = { row: null, regs: [], sel: new Set() };
+const drawCount = () => {
+  const total = D.regs.length, n = D.sel.size;
+  $('dNum').textContent = bn(n);
+  $('dOf').textContent = `/ ${bn(total)} জন`;
+  $('dGo').textContent = n ? `${bn(n)} জনকে Delete করুন` : 'কাউকে select করুন';
+  $('dGo').disabled = !n;
+  $('dMinus').disabled = n <= 0; $('dPlus').disabled = n >= total;
+};
+const drawList = () => {
+  $('dList').innerHTML = D.regs.length
+    ? D.regs.map(x => `<label class="drow"><input type="checkbox" data-id="${esc(x.id)}" ${D.sel.has(x.id) ? 'checked' : ''}><span class="dn">${esc(x.name || '—')}</span><span class="dr">${esc(bn(x.regNo || x.id))}</span></label>`).join('')
+    : '<p class="dload">কোনো রেজিস্ট্রেশন নেই।</p>';
+};
+const pick = n => { D.sel = new Set(D.regs.slice(0, n).map(x => x.id)); drawList(); drawCount(); };
+
+async function openDel(r) {
+  D = { row: r, regs: [], sel: new Set() };
+  $('dTitle').textContent = `ব্যাচ ${bn(r.label)}`;
+  $('dList').innerHTML = '<p class="dload">লোড হচ্ছে...</p>';
+  $('dErr').textContent = ''; drawCount(); $('dGo').textContent = 'Delete';
+  showModal($('delModal'));
   try {
-    setMsg('মুছছে...');
     const snap = await db.collection('registrations').where('batch', '==', r.label).get();
-    await delRefs(snap.docs.map(d => d.ref));
-    await db.collection('batches').doc(r.id).delete();
-  } catch (err) { setMsg(errText(err), true); }
+    D.regs = snap.docs.map(d => ({ ref: d.ref, id: d.id, ...d.data() })).sort((a, b) => ts(b.createdAt) - ts(a.createdAt));   // nothun age
+    pick(Math.min(1, D.regs.length));
+  } catch (err) { $('dList').innerHTML = ''; $('dErr').textContent = errText(err); }
+}
+$('list').onclick = e => {
+  const btn = e.target.closest('.del'); if (!btn || !isAdmin) return;
+  const r = ROWS[+btn.dataset.i]; if (r) openDel(r);
+};
+$('dMinus').onclick = () => pick(Math.max(0, D.sel.size - 1));
+$('dPlus').onclick = () => pick(Math.min(D.regs.length, D.sel.size + 1));
+$('dList').onchange = e => {
+  const id = e.target.dataset.id; if (!id) return;
+  e.target.checked ? D.sel.add(id) : D.sel.delete(id);
+  drawCount();
+};
+$('dCancel').onclick = () => hideModal($('delModal'));
+$('dGo').onclick = async () => {
+  const chosen = D.regs.filter(x => D.sel.has(x.id)), n = chosen.length; if (!n) return;
+  const names = chosen.slice(0, 3).map(x => x.name || x.id).join(', ') + (n > 3 ? '...' : '');
+  if (!confirm(`ব্যাচ ${bn(D.row.label)} থেকে ${bn(n)} জনকে মুছে ফেলবেন?\n${names}\nএটি আর ফেরানো যাবে না।`)) return;
+  try {
+    $('dGo').disabled = true; $('dErr').textContent = 'মুছছে...';
+    await delRefs(chosen.map(x => x.ref));
+    const remain = D.regs.length - n, bref = db.collection('batches').doc(D.row.id);
+    if (remain > 0) await bref.update({ count: remain }); else await bref.delete();
+    hideModal($('delModal'));
+  } catch (err) { $('dErr').textContent = errText(err); $('dGo').disabled = false; }
 };
 $('clearAll').onclick = async () => {
   if (!isAdmin) return;
